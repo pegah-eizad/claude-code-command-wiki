@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Command Wiki</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta property="og:title" content="Claude Code Command Wiki">
+<meta property="og:description" content="An unofficial visual guide to Claude Code commands: watch what each one does, then pick the right one.">
+<meta property="og:image" content="https://pegah-eizad.github.io/claude-code-command-wiki/thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="An unofficial visual guide to Claude Code commands and where project rules live. Pick the right command by watching what it does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,500&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: friendly workshop slide that explains by showing.
+   IDEA: a transit map of conversation timelines; every command is a switch, a gate or a loop on the line.
+   PICTURE: a large animated timeline that plays each command step by step.
+   COLOUR and TYPE: each category keeps its own ground like the reference deck; ink, terracotta, wine italic. Newsreader + DM Mono.
+   LAYOUT: tab rail, command cards, stage, comparison and picker, footer band. */
+:root{color-scheme:light dark;--bg:light-dark(#ead893,#1c1915);--card:light-dark(#f1e3a8,#27231d);--ink:light-dark(#1b1814,#efe3bd);--soft:light-dark(#4a4236,#bfb18c);--acc:light-dark(#c1664c,#d9785c);--wine:light-dark(#6e2236,#e48da1);--line:var(--ink);--ghost:light-dark(#9c8f6c,#6c624c);--term:#1e1a16}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-cat=bigger]{--bg:light-dark(#f0cdb2,#1c1915);--card:light-dark(#f7e0cd,#27231d)}
+body[data-cat=context]{--bg:light-dark(#d5dcc2,#1c1915);--card:light-dark(#e6ead8,#27231d)}
+body[data-cat=verify]{--bg:light-dark(#f5eee0,#1c1915);--card:light-dark(#ebe1cb,#27231d)}
+body[data-cat=setup]{--bg:light-dark(#d4e2df,#1c1915);--card:light-dark(#e6efed,#27231d)}
+body[data-cat=automate]{--bg:light-dark(#e2d5e5,#1c1915);--card:light-dark(#efe6f1,#27231d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Newsreader,Georgia,serif;overflow-x:clip;transition:background .4s}
+.mono,code{font-family:"DM Mono",ui-monospace,Menlo,monospace}code{font-size:.9em}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}h1 em{color:var(--wine);font-style:italic;font-weight:500}
+h2{font-weight:400;font-size:28px;line-height:1.1;margin:0 0 12px}
+button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-cat="parallel">
+
+<style>
+.rail{position:sticky;top:0;z-index:5;background:var(--bg);border-top:4px solid var(--acc);display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px 16px;padding:0 max(5vw,16px);transition:background .4s}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:0 1 auto}
+.srch{position:relative;flex:1 0 200px;max-width:300px;margin:6px 0 6px auto}
+.srch input{width:100%;font:16px "DM Mono",monospace;min-height:40px;padding:0 36px 0 12px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;background:var(--card);color:var(--ink)}
+.srch input:focus{outline:none;border-color:var(--acc)}
+.srch input:not(:placeholder-shown)+kbd{display:none}
+.srch kbd{position:absolute;right:10px;top:10px;font:12px "DM Mono",monospace;color:var(--soft);border:1px solid var(--ghost);border-radius:4px;padding:1px 6px;pointer-events:none}
+.res{position:absolute;right:0;top:calc(100% + 6px);width:min(420px,90vw);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px;margin:0;list-style:none;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.res li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.res li[aria-selected=true]{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.res code{font-size:14px;grid-row:span 2;align-self:center}.res b{font-weight:500;font-size:16px}.res small{font:12px "DM Mono",monospace;color:var(--soft)}
+.res .none{display:block;color:var(--soft);cursor:default}
+@media(max-width:600px){.rail{flex-wrap:wrap}.srch{flex:1 1 100%;max-width:none;order:-1}}
+.tabs button{flex:none;border:0;background:color-mix(in srgb,var(--ink) 9%,transparent);font:500 13px "DM Mono",monospace;padding:10px 14px 9px;border-radius:0 0 6px 6px;cursor:pointer;min-height:44px;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff8ea;padding-top:16px}
+</style>
+<nav class="rail"><div class="tabs" role="tablist" id="rail" aria-label="Categories"></div><div class="srch" role="search"><input id="sq" type="search" placeholder="Search" aria-label="Search commands" autocomplete="off" aria-controls="res"><kbd>/</kbd><ul class="res" id="res" role="listbox" hidden></ul></div></nav>
+
+<section>
+<style>
+.lede{color:var(--soft);max-width:66ch;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:16px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cmd{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:14px 14px 18px;border-radius:12px;border:2px solid transparent;transition:background .2s,border-color .2s}
+.cmd:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.cmd[aria-pressed=true]{background:var(--card);border-color:var(--ink)}
+.cmd:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mini{width:100%;height:auto;display:block;margin-bottom:12px;overflow:visible}
+.mini text{display:none}.mini .ln{stroke-width:9}
+.tag{display:inline-block;background:var(--term);color:#efe3bd;font:500 15px "DM Mono",monospace;padding:5px 11px;border-radius:5px}
+.badge{display:inline-block;margin-left:6px;font:500 12px "DM Mono",monospace;border:1.5px solid var(--wine);color:var(--wine);padding:3px 8px;border-radius:99px;vertical-align:middle}
+.cmd h3{font-weight:400;font-size:23px;margin:12px 0 4px;line-height:1.1}.cmd p{margin:0;color:var(--soft);font-size:16.5px}
+</style>
+<div class="band wrap">
+<h1 id="title"></h1>
+<p class="lede" id="lede"></p>
+<div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section>
+<style>
+.stage{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;transition:background .4s}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:900/280;width:100%}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{stroke:var(--line);stroke-width:4;fill:none;stroke-linecap:round}.lnA{stroke:var(--acc)}.lnW{stroke:var(--wine)}.gh{stroke:var(--ghost);stroke-dasharray:2 9}.dsh{stroke-dasharray:5 9;stroke-width:3}
+.dt{fill:var(--line)}.dA{fill:var(--acc)}
+.st{transition:opacity .45s}.off{opacity:0}
+.lbl{font:15px "DM Mono",monospace;fill:var(--soft)}.lblA{fill:var(--acc)}.lblI{fill:var(--ink)}.onT{fill:#fff8ea}
+.bub{fill:var(--acc)}.bubT{font:500 15px "DM Mono",monospace;fill:#fff8ea}
+.box{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.rung{fill:color-mix(in srgb,var(--ink) 11%,transparent)}.rungTop{fill:var(--acc)}.rungOn{fill:var(--acc)}
+.dl.ctx{fill:color-mix(in srgb,var(--ink) 22%,transparent)}.dl.add{fill:#6f8f5e}.dl.del{fill:var(--acc);opacity:.55}
+.cell{rx:3}.c0{fill:var(--ink)}.c1{fill:var(--wine)}.c2{fill:var(--acc)}.c3{fill:color-mix(in srgb,var(--ink) 40%,transparent)}.c4{fill:none;stroke:var(--ghost);stroke-width:1.5}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease-out}.draw.on{stroke-dashoffset:0}
+.pulse{animation:slide 2.4s linear infinite}@keyframes slide{from{transform:translateX(0)}to{transform:translateX(var(--d,200px))}}
+.scan{fill:color-mix(in srgb,var(--acc) 25%,transparent);animation:scan 2.2s ease-in-out infinite alternate}@keyframes scan{to{transform:translateY(182px)}}
+.blink{animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.ctrl button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;font:500 14px "DM Mono",monospace}
+.ctrl button.pri{background:var(--ink);color:var(--bg)}.ctrl button:disabled{opacity:.35;cursor:default}
+.pips{display:flex;gap:6px;margin-left:auto}.pips i{width:10px;height:10px;border-radius:50%;background:var(--ghost)}.pips i.on{background:var(--acc)}
+.cap{font-size:20px;line-height:1.35;margin:16px 0 0;min-height:3em}
+.term{background:var(--term);color:#e9dfc3;border-radius:10px;padding:14px 16px;font:14px/1.6 "DM Mono",monospace;min-height:190px;overflow-wrap:anywhere}
+.term .p{color:#e7c46a}.term .s{color:#9c917a}.term .a{color:#e28b6f}
+.term div{opacity:0;transform:translateY(4px);transition:.35s}.term div.on{opacity:1;transform:none}
+.note{font-size:13px;color:var(--soft);margin:6px 0 16px}
+.uw h4{font:500 13px "DM Mono",monospace;margin:14px 0 4px;color:var(--soft)}.uw ul{margin:0;padding-left:20px}.uw li{margin:2px 0}.uw .tip{margin:14px 0 0;font-size:15.5px;color:var(--soft)}
+</style>
+<div class="band wrap" style="padding-top:0">
+<div class="stage" aria-live="polite">
+<div>
+<div class="fig"><svg id="big" viewBox="0 0 900 280" role="img" aria-label="Animated diagram of the selected command"></svg></div>
+<div class="ctrl"><button id="bPrev">Back</button><button id="bPlay" class="pri">Play</button><button id="bNext">Step</button><div class="pips" id="pips"></div></div>
+<p class="cap" id="cap"></p>
+</div>
+<div>
+<div class="term" id="term"></div>
+<p class="note">Illustrative session, not real output.</p>
+<div class="uw" id="uw"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<style>
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font:500 13px "DM Mono",monospace;color:var(--soft);text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:top}
+tbody tr{cursor:pointer}tr.hi td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+td:first-child{white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.pick{background:var(--card);border-radius:16px;padding:22px;transition:background .4s}
+.pick p{margin:0 0 14px;font-size:20px;line-height:1.3}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts button{min-height:44px;padding:6px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;text-align:left}
+.opts button:hover{background:var(--ink);color:var(--bg)}
+.trail{font:13px "DM Mono",monospace;color:var(--soft);margin-bottom:10px;min-height:1.2em}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ghost)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font:13px "DM Mono",monospace;color:var(--soft)}}
+</style>
+<div class="band wrap cols" style="padding-top:0">
+<div><h2>Side by side</h2><table class="stack"><thead><tr id="cmpH"></tr></thead><tbody id="cmp"></tbody></table></div>
+<div><h2>Which one do I need?</h2><div class="pick"><div class="trail" id="trail"></div><div id="q"></div></div></div>
+</div>
+</section>
+
+<section id="msgBand">
+<style>
+.msg{background:var(--term);color:#efe3bd;border-radius:14px;display:grid;grid-template-columns:auto minmax(0,1fr) 0;gap:24px;align-items:center;padding:22px 28px}
+.msg h3{font-weight:400;font-size:26px;margin:0 0 4px}.msg code{color:#e7c46a;font-size:16px}.msg p{margin:4px 0 0;color:#b8ab8c;font-size:16px}
+.bot{width:56px}
+@media(max-width:600px){.msg{grid-template-columns:minmax(0,1fr)}.bot{display:none}}
+</style>
+<div class="band wrap" style="padding-top:0">
+<div class="msg">
+<svg class="bot" viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="4" width="30" height="20" rx="6" fill="#c1664c"/><path d="M10 24l-4 8 12-8z" fill="#c1664c"/><rect x="24" y="14" width="30" height="20" rx="6" fill="#efe3bd"/><path d="M46 34l4 6-12-6z" fill="#efe3bd"/></svg>
+<div><h3>Your sessions can talk to each other</h3><p>Where cross-session messaging is turned on, one session can send another a short message. <code>/list-agents</code> lists the sessions you can reach and the name to use for each.</p></div>
+<span></span>
+</div>
+</div>
+</section>
+
+<footer>
+<style>.foot{font-size:14px;color:var(--soft);padding-top:0}.foot a{color:inherit}</style>
+<div class="band wrap foot"><strong>Claude Code Command Wiki</strong>, made by Pegah Eizadkhah. <strong>Unofficial, not affiliated with Anthropic.</strong> Last checked against the docs: December 2026. Command behavior follows the <a href="https://code.claude.com/docs/en/commands">Claude Code commands reference</a>. Some commands depend on your plan, version or setup; the reference lists the requirements.</div>
+</footer>
+
+<script>
+{
+/* ---------- drawing helpers (viewBox 900 x 280) ---------- */
+const G=(o,s)=>o&&(o.s!=null||o.h!=null)?`<g class="st"${o.s!=null?` data-s="${o.s}"`:""}${o.h!=null?` data-h="${o.h}"`:""}>${s}</g>`:s;
+const P=(d,c="",o={})=>o.d?`<path class="ln ${c} draw" data-s="${o.s||0}" pathLength="1" d="${d}"/>`:G(o,`<path class="ln ${c}" d="${d}"/>`);
+const H=(x1,x2,y,c,o)=>P(`M${x1} ${y}H${x2}`,c,o);
+const N=(x,y,o={},r=10)=>G(o,`<circle class="${o.a?"dA":"dt"}" cx="${x}" cy="${y}" r="${r}"/>`);
+const T=(x,y,t,o={})=>G(o,`<text class="lbl ${o.k||""}" x="${x}" y="${y}" text-anchor="${o.an||"middle"}">${t}</text>`);
+const B=(x,y,w,h,t,o={})=>G(o,`<rect class="bub" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><text class="bubT" x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle">${t}</text>`);
+const R=(x,y,w,h,t,o={})=>G(o,`<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><text class="lbl lblI" x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle">${t}</text>`);
+const Q=(x,y,o)=>G(o,`<rect class="dt" x="${x-8}" y="${y-8}" width="16" height="16" rx="3"/>`);
+const U=(x,y,d,o={})=>G(o,`<circle class="${o.a?"dA":"dt"} pulse" style="--d:${d}px" cx="${x}" cy="${y}" r="6"/>`);
+const Bot=(x,y,s=5,o)=>G(o,`<g transform="translate(${x} ${y}) scale(${s})"><rect width="11" height="8" rx="2.5" fill="var(--acc)"/><circle cx="5.5" cy="4" r="1.8" fill="#1e1a16"/></g>`);
+const You=(x,y=190,o={})=>N(x,y,o)+T(x,y+40,"you",{k:"lblI",...o});
+const X=(x,y,o)=>G(o,`<path class="ln lnA" style="stroke-width:5" d="M${x-12} ${y-12}l24 24M${x+12} ${y-12}l-24 24"/>`);
+const LAD=["tests","run the app","browser flow","native app"];
+const ladder=(i,cap)=>{let s=T(40,24,cap,{an:"start",k:"lblI",s:2});LAD.forEach((n,j)=>{const x=40+j*215,h=60+j*45,y=262-h;
+ s+=`<rect class="rung" x="${x}" y="${y}" width="195" height="${h}" rx="4"/><rect class="rungTop" x="${x}" y="${y}" width="195" height="5"/>`+T(x+97,y+h/2+6,n);
+ if(j===i)s+=G({s:1},`<rect class="rungOn" x="${x}" y="${y}" width="195" height="${h}" rx="4"/>`+T(x+97,y+h/2+6,n,{k:"onT"}))+Bot(x+70,y-42,5,{s:1});});return s};
+const diff=(marks,fixed)=>{const W=[300,220,340,180,260,320,200,280];let s="";W.forEach((w,r)=>{s+=`<rect class="dl ${r%3===1?"add":r%4===2?"del":"ctx"}" x="240" y="${40+r*26}" width="${w}" height="14" rx="3"/>`});
+ s+=G({s:1,h:2},`<rect class="scan" x="228" y="34" width="440" height="26" rx="5"/>`)+T(200,52,"diff",{an:"end"});
+ marks.forEach(([r,t])=>{const y=47+r*26;s+=N(615,y,{s:2,a:1},8)+T(635,y+5,t,{s:2,an:"start",k:"lblA"})});
+ if(fixed)marks.forEach(([r])=>{s+=B(800,33+r*26,64,28,"fixed",{s:3})});return s};
+const grid=()=>{let s="";const cls=i=>i<14?0:i<26?1:i<62?2:i<92?3:4;for(let i=0;i<120;i++){const c=i%24,r=Math.floor(i/24);s+=`<rect class="cell c${cls(i)}" x="${70+c*32}" y="${30+r*32}" width="26" height="26"/>`}
+ return s+G({s:1},[["system",0,70],["memory",1,230],["tool output",2,390],["conversation",3,580],["free",4,760]].map(([t,c,x])=>`<rect class="cell c${c}" x="${x}" y="212" width="16" height="16"/>`+T(x+24,225,t,{an:"start"})).join(""))
+ +G({s:2},`<rect x="130" y="58" width="708" height="34" rx="6" fill="none" stroke="var(--ink)" stroke-width="3"/>`)+B(530,250,330,30,"big tool output: try /compact",{s:2})};
+
+const atLaunch=(f,who)=>H(40,860,190)+N(120,190)+T(120,230,"session starts",{k:"lblI"})+R(40,40,260,50,f)+P("M120 90V180","lnA",{d:1,s:1})+T(140,140,"loads at launch",{s:1,an:"start",k:"lblA"})
+ +T(420,24,"who gets it",{s:2,an:"start"})+who.map((w,i)=>B(420+i*180,40,Math.max(150,w.length*11+30),44,w,{s:2})).join("")+U(140,190,700,{s:1});
+const onTouch=(f,scope,ev)=>H(40,860,190)+N(120,190)+T(120,230,"session starts",{k:"lblI"})+T(300,160,"not loaded yet",{h:2})+R(520,30,240,50,f)+T(640,104,scope)
+ +Q(520,190,{s:1})+T(520,240,ev,{s:1,k:"lblI"})+P("M640 112V180","lnA",{d:1,s:2})+T(660,150,"loads now",{s:2,an:"start",k:"lblA"});
+/* ---------- content ---------- */
+const CATS=[
+{id:"bigger",tab:"1 Bigger work",title:"Hand over bigger jobs <em>with a plan and a finish line</em>",
+ lede:"These change how much Claude takes on per request: agree on an approach first, keep going until a condition holds, get a second opinion, or fan research out.",
+ cols:["Command","What changes","When it stops","What you get"],start:"q1",
+ tree:{q1:["What's the hard part of this job?",[["Agreeing on the approach","plan"],["It takes many turns to finish","goal"],["Tricky judgment calls along the way","advisor"],["Gathering outside information","research"]]]},
+ cmds:{
+ plan:{tag:"/plan",title:"Think before touching code",blurb:"Claude reads and proposes a plan. No edits until you approve it.",
+  row:["Claude reads and plans; no edits","When you approve the plan","A plan to accept or revise"],
+  when:["A change touches many files","You want to agree on the approach first","The codebase is unfamiliar"],not:["A one-line fix you already understand"],m:3,
+  steps:[["You start a large change in plan mode.",["> /plan migrate billing to Payment Elements"]],
+   ["Claude explores the code. Plan mode is read-only, so nothing is edited yet.",["~ reading src/billing/","~ reading api/webhooks.ts"]],
+   ["It proposes a plan for you to review.",["! plan: 1. new PaymentForm 2. webhook changes 3. remove old checkout","~ approve, or keep planning?"]],
+   ["Once you approve, Claude leaves plan mode and starts editing.",["> approve","~ editing src/billing/PaymentForm.tsx"]]],
+  d:H(40,160,190)+H(160,520,190,"gh",{s:1})+T(340,230,"read-only",{s:1})+R(390,40,200,60,"plan: 3 steps",{s:2})+G({s:2},`<path class="ln" style="stroke-width:6" d="M560 150V230"/>`)+T(560,140,"approve",{s:2,k:"lblI"})+H(560,860,190,"lnA",{d:1,s:3})+T(720,230,"edits begin",{s:3,k:"lblA"})+You(160)},
+ goal:{tag:"/goal",title:"Keep going until done",blurb:"Set a finish line. Claude keeps working across turns until it holds.",
+  row:["Claude continues across turns on its own","When the condition is met, or you clear it","Work that meets your condition"],
+  when:["The finish line is checkable, like all tests passing","You'd otherwise keep typing 'continue'"],not:["Open-ended exploration with no clear end"],
+  tip:"<code>/goal clear</code> removes an active goal early.",
+  steps:[["You set a condition instead of a single instruction.",["> /goal all tests in packages/api pass"]],
+   ["Claude works a turn, then the condition is checked.",["~ fixing failing tests...","! not met: 3 failing"]],
+   ["Not met, so it keeps going on its own.",["~ fixing remaining tests...","! not met: 1 failing"]],
+   ["Once the condition holds, the goal is achieved and Claude stops.",["! goal achieved: all tests pass"]]],
+  d:H(40,860,190)+P("M200 190C230 110,350 110,380 190","lnA",{d:1,s:1})+T(380,240,"not met",{s:1})+P("M380 190C410 110,530 110,560 190","lnA",{d:1,s:2})+T(560,240,"not met",{s:2})+P("M560 190C590 110,710 110,740 190","lnA",{d:1,s:3})
+  +`<path class="ln" d="M740 190V60"/><path fill="var(--wine)" d="M740 60h70l-18 18 18 18h-70z"/>`+T(775,40,"goal",{k:"lblI"})+T(740,240,"met",{s:3,k:"lblA"})+You(200)},
+ advisor:{tag:"/advisor",title:"A second opinion",blurb:"A second model is consulted for guidance at key moments while Claude works.",
+  row:["Adds an advisor model alongside Claude","On until you run /advisor off","Guidance at key moments"],
+  when:["Hard tasks where a wrong turn is expensive","You want another model's judgment without switching models"],not:["Quick, routine edits"],
+  steps:[["You turn on an advisor and pick its model.",["> /advisor opus","~ advisor on"]],
+   ["Claude works the task as usual.",["> refactor the job queue to support retries","~ Working..."]],
+   ["At key moments, Claude consults the advisor before going on.",["! advisor: make jobs idempotent before adding retries"]],
+   ["Claude carries on with that guidance.",["~ adding idempotency keys first..."]]],
+  d:H(40,860,190)+H(140,860,70,"gh",{s:0})+T(150,48,"advisor model",{an:"start",k:"lblI"})+U(220,190,600,{s:1})
+  +G({s:2},`<path class="ln lnA dsh" d="M380 180V82M640 180V82"/>`)+N(380,70,{s:2,a:1},8)+N(640,70,{s:2,a:1},8)+T(510,130,"consulted at key moments",{s:2,k:"lblA"})+You(140)},
+ research:{tag:"/deep-research",title:"Research in parallel",blurb:"Fans out web searches, cross-checks sources, returns a cited report.",
+  row:["Many agents search and fetch in the background","When the report is written","A cited report"],
+  when:["A question needs many sources, like comparing libraries","You want citations you can check"],not:["A fact one search answers"],
+  steps:[["You ask a research question.",["> /deep-research which React form libraries handle async validation best?"]],
+   ["It fans out web searches.",["~ searches running in parallel..."]],
+   ["Sources are fetched and cross-checked against each other.",["~ fetching pages, cross-checking claims..."]],
+   ["The findings come back as one cited report.",["! report ready, with citations"]]],
+  d:[40,90,140,190,240].map((y,i)=>P(`M160 140C260 140,260 ${y},360 ${y}H460`,"lnA",{d:1,s:1})+Q(480,y,{s:1})+P(`M500 ${y}H580C660 ${y},660 140,720 140`,"lnA",{d:1,s:3})).join("")
+  +G({s:2},`<path class="ln dsh" d="M480 52V128M480 152V228"/>`)+T(560,24,"cross-checked",{s:2,k:"lblI"})+H(40,160,140)+B(720,116,120,48,"report",{s:3})+You(160,140)}
+ }},
+{id:"context",tab:"2 Context and guardrails",title:"Keep the context lean <em>and the guardrails clear</em>",
+ lede:"See what fills the context window and what you've used, keep the context lean, and set what Claude is told every session and what it is allowed to do.",
+ cols:["Command","What it touches","What stays","What you get"],start:"q1",
+ tree:{q1:["What's going on?",[["Long session, not sure what's heavy","context"],["How much have I used?","usage"],["How do I use Claude Code overall?","insights"],["Long session, same task","compact"],["Switching to something else","clear"],["Claude went the wrong way","rewind"],["I repeat myself every session","memory"],["Too many prompts, or something must never run","permissions"]]]},
+ cmds:{
+ context:{tag:"/context",title:"See what's filling it",blurb:"A colored grid of what's in the context window, with tips to free space.",
+  row:["Nothing; it only reports","Everything","A usage grid and suggestions"],
+  when:["Quality drifts in a long session","Before choosing between /compact and /clear"],not:["Freeing space (that's /compact or /clear)"],
+  steps:[["A long session has been filling the context window.",["> /context"]],
+   ["<code>/context</code> draws what's using it as a colored grid.",["~ system, memory files, tools, conversation, free"]],
+   ["It flags heavy items and suggests how to free space.",["! large tool output: consider /compact"]]],
+  d:grid()},
+ usage:{tag:"/usage",title:"See what you've spent",blurb:"Session cost, plan usage limits and activity stats in one view.",
+  row:["Nothing; it only reports","Everything","Cost, plan limits, activity stats"],
+  when:["You want to know how close you are to your plan's limits","Checking what a long session cost"],not:["Seeing what fills the context window (use /context)"],
+  tip:"<code>/cost</code> and <code>/stats</code> are aliases; <code>/stats</code> opens on the Stats tab. It runs right away, even while Claude is responding.",
+  steps:[["You're mid-session and want to know where you stand.",["> /usage"]],
+   ["It shows what this session cost and how much of your plan's limits you've used.",["~ session cost","~ plan usage: 62% of weekly limit"]],
+   ["On Pro, Max, Ultra, Team and Enterprise plans it also breaks down what counts against the limits.",["! breakdown of plan usage"]]],
+  d:[["session cost",60,.28],["plan limits",130,.62],["activity",200,.45]].map(([t,y,f])=>T(40,y+6,t,{an:"start",k:"lblI"})+`<rect x="250" y="${y-14}" width="580" height="28" rx="6" fill="color-mix(in srgb,var(--ink) 11%,transparent)"/>`+G({s:1},`<rect x="250" y="${y-14}" width="${580*f}" height="28" rx="6" fill="var(--acc)"/>`)).join("")
+   +G({s:2},`<rect x="250" y="116" width="150" height="28" rx="6" fill="var(--wine)"/><rect x="400" y="116" width="110" height="28" fill="var(--ink)"/>`)+T(540,258,"what counts against your limits",{s:2,k:"lblA"})},
+ insights:{tag:"/insights",title:"How you use it",blurb:"An HTML report on your recent sessions: habits, problem spots, features to try.",
+  row:["Nothing; it reads past sessions on this machine","Everything","An HTML report"],
+  when:["You want to get more out of Claude Code","Spotting where sessions keep going wrong"],not:["This session's cost or limits (use /usage)"],
+  tip:"Not available in cloud sessions.",
+  steps:[["You've been using Claude Code on this machine for a while.",["> /insights"]],
+   ["It reads your recent sessions.",["~ analyzing recent sessions..."]],
+   ["It writes an HTML report: the projects you work in, how you use Claude Code, where things go wrong, and features to try.",["! report ready"]]],
+  d:[40,85,130,175,220].map((y,i)=>H(40,40+120+i*30,y)+P(`M${160+i*30} ${y}C${420} ${y},${460} 130,560 130`,"lnA",{d:1,s:1})).join("")
+   +R(570,30,280,200,"",{s:2})+["projects","how you use it","what goes wrong","features to try"].map((t,i)=>T(600,80+i*40,t,{s:2,an:"start",k:"lblI"})).join("")+T(710,262,"report.html",{s:2})},
+ compact:{tag:"/compact",title:"Summarize to free space",blurb:"Replaces the conversation so far with a summary. Same session, more room.",
+  row:["Earlier turns","A summary, steered by your instructions","Room to keep going"],
+  when:["The session is long but the task isn't done","You want to keep the thread, not start over"],not:["Moving to an unrelated task (use /clear)"],
+  tip:"<code>/autocompact</code> sets how full the window gets before this happens on its own.",
+  steps:[["Many turns have piled up in one session.",["~ context 82% full"]],
+   ["<code>/compact</code> summarizes them. You can say what to keep.",["> /compact keep the API decisions, drop the debugging"]],
+   ["The turns are replaced by one summary and the session continues.",["~ context 18% full"]]],
+  d:H(40,860,190)+G({h:2},[80,130,180,230,280,330,380,430,480].map(x=>Q(x,190)).join(""))+G({s:1,h:2},`<path class="ln lnA" d="M70 150V135H490V150"/>`)+T(280,120,"summarize",{s:1,h:2,k:"lblA"})
+  +B(70,166,200,48,"summary",{s:2})+T(170,250,"one block instead of nine turns",{s:2})+You(560)},
+ clear:{tag:"/clear",title:"Start fresh",blurb:"Empty context for a new task. The old conversation waits in /resume.",
+  row:["The whole conversation","Project memory; the old chat in /resume","A clean slate"],
+  when:["You're switching to an unrelated task","The context is full of dead ends"],not:["Continuing the same task (use /compact)"],
+  steps:[["You've finished one task in a long conversation.",["~ auth refactor done"]],
+   ["<code>/clear</code> starts a new conversation with empty context.",["> /clear auth-work"]],
+   ["The old one is labeled and saved in <code>/resume</code>. Project memory still loads.",["~ previous conversation saved as auth-work"]]],
+  d:H(40,420,190,"",{h:2})+H(40,420,190,"gh",{s:2})+T(230,230,"saved in /resume as auth-work",{s:2})+H(500,860,190,"",{d:1,s:1})+N(420,190,{h:1})+T(420,230,"you",{h:1,k:"lblI"})+You(500,190,{s:1})+T(680,150,"new, empty conversation",{s:1,k:"lblI"})},
+ rewind:{tag:"/rewind",title:"Back to a checkpoint",blurb:"Roll code, conversation, or both back to an earlier point.",
+  row:["Code, conversation, or both","Everything before the checkpoint","A redo from a known-good point"],
+  when:["Claude went down the wrong path","An edit broke something and you want the earlier state"],not:["Keeping both paths to compare (use /branch)"],m:2,
+  steps:[["The session moves forward through checkpoints.",["~ checkpoint saved"]],
+   ["A few turns go the wrong way.",["~ editing 9 files... tests now failing"]],
+   ["<code>/rewind</code> takes code, conversation, or both back to a point you pick.",["> /rewind","~ restored to checkpoint 2"]],
+   ["You continue from the known-good point.",["> try it with a feature flag instead"]]],
+  d:H(40,360,190)+`<path fill="var(--wine)" d="M200 178l12 12-12 12-12-12zM360 178l12 12-12 12-12-12z"/>`+T(280,230,"checkpoints")
+  +P("M360 190C400 190,400 70,450 70H700","lnA",{s:1,h:2})+P("M360 190C400 190,400 70,450 70H700","gh",{s:2})+T(560,48,"wrong turn",{s:1,k:"lblA"})
+  +P("M700 90C640 160,450 220,372 196","lnA dsh",{s:2,h:3})+T(620,190,"/rewind",{s:2,h:3,k:"lblA"})+H(372,860,190,"",{d:1,s:3})+N(700,70,{s:1,h:2})+You(560,190,{s:3})},
+ memory:{tag:"/memory",title:"Standing instructions",blurb:"Edit CLAUDE.md and auto memory: the notes sessions start with.",
+  row:["CLAUDE.md and auto memory","Across sessions","Instructions Claude starts with"],
+  when:["You keep repeating the same instruction","Project conventions Claude should always follow"],not:["One-off guidance for this task only"],
+  tip:"New repo? <code>/init</code> writes a starter CLAUDE.md for you.",
+  steps:[["You add a rule to CLAUDE.md.",["> /memory","~ editing ./CLAUDE.md: use pnpm, never npm"]],
+   ["Each new session loads it at the start.",["~ new session: CLAUDE.md loaded"]],
+   ["Every session follows it without being told again.",["> install the date library","~ pnpm add date-fns"]]],
+  d:R(40,110,170,60,"CLAUDE.md")+[60,140,220].map(y=>H(320,860,y)+N(320,y)+P(`M210 140C260 140,270 ${y},310 ${y}`,"lnA",{d:1,s:1})).join("")+T(600,40,"session 1",{an:"start"})+T(600,120,"session 2",{an:"start"})+T(600,200,"session 3",{an:"start"})+T(600,268,"each one starts with the rule",{s:2,k:"lblI"})},
+ permissions:{tag:"/permissions",title:"What it may do",blurb:"Allow, ask and deny rules for the tools Claude uses.",
+  row:["Tool permission rules","In settings, by scope","Fewer prompts, firm limits"],
+  when:["You approve the same safe command again and again","Something must never run"],not:["Changing what Claude knows (use /memory)"],
+  tip:"<code>/fewer-permission-prompts</code> suggests an allowlist from your past sessions.",
+  steps:[["Claude wants to run three tools.",["~ npm test","~ git push","~ rm -rf build"]],
+   ["An allow rule lets the safe one through without a prompt.",["! allowed: npm test"]],
+   ["An ask rule waits for you. A deny rule blocks outright.",["! ask: git push? (y/n)","! denied: rm -rf build"]]],
+  d:`<path class="ln" style="stroke-width:6" d="M450 30V250"/>`+[[60,"npm test"],[140,"git push"],[220,"rm -rf build"]].map(([y,t])=>R(40,y-22,200,44,t)+H(240,440,y)).join("")
+  +H(460,860,60,"lnA",{d:1,s:1})+T(660,44,"allow: runs, no prompt",{s:1,k:"lblA"})+B(470,118,44,44,"?",{s:2})+T(530,145,"ask: waits for you",{s:2,an:"start",k:"lblI"})+X(492,220,{s:2})+T(530,225,"deny: blocked",{s:2,an:"start",k:"lblI"})}
+ }},
+{id:"parallel",tab:"3 Parallel",title:"Run more than one thing <em>at a time</em>",
+ lede:"Pick a command to watch what it does to your conversation. The black line is the session you are in; terracotta is work happening somewhere else.",
+ cols:["Command","Who does the work","Where you are after","What comes back"],start:"q1",
+ tree:{q1:["What do you want to do?",[["Ask a quick question without interrupting the work","btw"],["Hand off a side task","q2"],["Try a different approach myself","branch"],["Split one big change into many parallel parts","batch"],["Let this whole session keep running without me","background"]]],
+  q2:["Should its result come back into this conversation?",[["Yes, report back here","subtask"],["No, let it run as its own session","fork"]]]},
+ cmds:{
+ btw:{tag:"/btw",title:"Quick side question",blurb:"Get an answer mid-task. The question never enters the history.",m:2,
+  row:["Claude answers; no tools, no edits","Right where you were","An answer you read and dismiss; not added to history"],
+  when:["You need a quick fact about the code or the plan","Claude is mid-task and you don't want to interrupt","You want to keep the main context clean"],not:["Anything that needs files changed or commands run"],
+  tip:"<code>/btw</code> with no question shows your recent side questions.",
+  steps:[["Claude is working on your task in the main session.",["> refactor the checkout form to use react-hook-form","~ Working..."]],
+   ["You type <code>/btw</code> with a question. It branches off the side without stopping the main work.",["> /btw what does the schema in cart.ts validate?"]],
+   ["The answer appears right away while the refactor keeps running.",["! side answer: qty must be a positive integer, sku a string","~ still working on the refactor..."]],
+   ["You dismiss it. The history has no trace of the question, so it costs the main thread no context.",["~ side answer closed, history unchanged"]]],
+  d:H(40,860,190)+Q(128,190)+Q(208,190)+H(300,640,190,"lnA",{d:1,s:2})+T(470,230,"main task keeps running",{s:2,k:"lblA"})
+  +G({s:1,h:3},`<path class="ln lnA dsh" d="M300 190C320 120,360 92,410 88"/>`)+B(410,60,300,54,"? what does cart.ts validate",{s:1,h:3})
+  +G({s:2,h:3},`<rect x="410" y="122" width="300" height="34" rx="8" fill="none" stroke="var(--acc)" stroke-width="2"/>`)+T(560,144,"answer shown, then closed",{s:2,h:3,k:"lblA"})
+  +Q(420,190,{s:3})+Q(540,190,{s:3})+T(480,100,"history: no trace of the side question",{s:3,k:"lblI"})+You(300)},
+ subtask:{tag:"/subtask",title:"Hand off with context",blurb:"A subagent takes the job with your full conversation and reports back here.",
+  row:["A subagent that inherits the full conversation","Right where you were","Its result, reported into this conversation"],
+  when:["A side task needs real work: research, a fix, a test run","It needs the context you've already built up","You want the result without switching sessions"],not:["A quick question (use /btw)","Work you want to steer by hand (use /branch)"],
+  steps:[["You're mid-conversation with a lot of context loaded.",["> we're migrating auth to the new token service","~ Working..."]],
+   ["<code>/subtask</code> hands a side job to a subagent. It inherits the full conversation, so you don't re-explain anything.",["> /subtask find every call site of legacyAuth()","~ subagent started"]],
+   ["It works in the background while you keep going here.",["> now update the login screen copy","~ subagent searching..."]],
+   ["When it finishes, its result lands back in this conversation.",["! subagent result: 14 call sites across 6 files"]]],
+  d:H(40,860,190)+P("M260 190C300 190,300 70,350 70H590C640 70,640 190,680 190","lnA",{d:1,s:1})+T(470,48,"subagent, starts with your context",{s:1,k:"lblA"})
+  +U(370,70,200,{s:2,h:3,a:1})+U(300,190,300,{s:2,h:3})+T(470,240,"you keep working here",{s:2,h:3,k:"lblI"})+N(680,190,{s:3,a:1},11)+B(610,214,140,32,"result",{s:3})+N(260,190)+T(260,230,"you",{h:2,k:"lblI"})},
+ branch:{tag:"/branch",title:"Try another path",blurb:"Copy the conversation and keep going in the copy. /resume gets you back.",m:2,
+  row:["You, in the copy","In the new branch","Nothing merges; the original waits in /resume"],
+  when:["You want to try a different approach yourself","The current thread is worth keeping as a fallback","You'll compare outcomes and pick one"],not:["Work you want done while you carry on (use /fork or /subtask)"],
+  steps:[["You're at a decision point in the conversation.",["> the state is in Redux right now"]],
+   ["<code>/branch</code> copies the conversation and moves you into the copy. Everything up to here comes with you.",["> /branch zustand-try","~ now in branch: zustand-try"]],
+   ["The original pauses where you left it. Return to it anytime with <code>/resume</code>.",["> rewrite the store with zustand","~ original listed in /resume"]]],
+  d:H(40,300,190)+H(300,860,190,"",{h:2})+H(300,860,190,"gh",{s:2})+P("M300 190C340 190,350 70,410 70H860","",{d:1,s:1})+N(620,70,{s:1})+T(620,44,"you are here now",{s:1,k:"lblI"})
+  +T(580,230,"original waits, /resume to return",{s:2})+N(300,190)+T(300,230,"you",{h:1,k:"lblI"})},
+ fork:{tag:"/fork",title:"Run a copy alongside",blurb:"A copy of the conversation works on its own as a separate background session.",m:2,
+  row:["A separate background session","Right where you were","Nothing automatically; it's its own session"],
+  when:["A long piece of work can run on its own","You want to keep working here at the same time","The copy should keep everything discussed so far"],not:["A result you need back in this thread (use /subtask)"],
+  tip:"Pass a prompt and the copy starts right away. Without one it waits in agent view.",
+  steps:[["You have useful context and a second job in mind.",["> the API client is done, tests are next"]],
+   ["<code>/fork</code> copies the conversation into a new background session.",["> /fork write integration tests for the client","~ background session started"]],
+   ["Both run at once. You stay here; the copy works on its own.",["> wire the client into the dashboard","~ background session running..."]]],
+  d:H(40,860,190)+P("M300 190C340 190,350 70,410 70H860","lnA",{d:1,s:1})+T(640,44,"its own background session",{s:1,k:"lblA"})
+  +U(430,70,380,{s:2,a:1})+U(330,190,380,{s:2})+N(560,190,{s:2})+T(560,230,"you stay here",{s:2,k:"lblI"})+N(300,190)+T(300,230,"you",{h:2,k:"lblI"})},
+ batch:{tag:"/batch",title:"One change, many worktrees",blurb:"Splits a big change into 5 to 30 units, one background subagent each.",m:3,
+  row:["One background subagent per unit","Right where you were","A PR, or a report, per unit"],
+  when:["A codebase-wide change splits cleanly, like a migration","Each part can be built and tested on its own"],not:["Tightly coupled changes that must land together"],
+  tip:"Needs a git repository, or a WorktreeCreate hook that makes the worktrees.",
+  steps:[["You describe one big change.",["> /batch migrate src/ from JavaScript to TypeScript"]],
+   ["First a plan: Claude studies the codebase, breaks the work into 5 to 30 independent units, and shows them to you.",["! plan: 12 units, approve?"]],
+   ["Then one background subagent per unit, each working in its own worktree.",["> approve","~ 12 subagents running..."]],
+   ["Each subagent implements its unit and runs tests, then opens a PR or reports what happened.",["! 11 PRs opened, 1 report"]]],
+  d:H(40,150,140)+You(110,140)+R(150,112,150,56,"plan",{s:1})+[30,72,114,156,198,240].map(y=>P(`M300 140C340 140,330 ${y},370 ${y}H760`,"lnA",{d:1,s:2})+Bot(505,y-12,3,{s:2})+B(770,y-14,64,28,"PR",{s:3})).join("")},
+ background:{tag:"/background",title:"Send this session off",blurb:"This whole session keeps running in the background and frees your terminal.",
+  row:["This same session, unattended","Your terminal is free","Check on it with claude agents"],
+  when:["A long task doesn't need you watching","You want your terminal back"],not:["Keeping this conversation in front of you (use /fork)"],
+  steps:[["You're in a session doing long work.",["> migrate the remaining endpoints","~ Working..."]],
+   ["<code>/background</code> detaches it. You can send one last instruction first.",["> /background finish up and run the full suite"]],
+   ["The session keeps running in the background and your terminal is free.",["$ claude agents","~ 1 session running"]]],
+  d:H(40,340,190)+P("M340 190C380 190,390 70,450 70H860","lnA",{d:1,s:1})+T(650,44,"same session, now in the background",{s:1,k:"lblA"})+U(470,70,370,{s:2,a:1})
+  +R(560,170,200,48,"terminal free",{s:2})+N(340,190)+T(340,230,"you",{h:1,k:"lblI"})}
+ }},
+{id:"verify",tab:"4 Verify",title:"Climb the ladder <em>until you trust the change</em>",
+ lede:"Each rung checks more of what a real user would see. Climb as high as the change needs, then review the diff before it ships.",
+ cols:["Check","What it covers","How to run it","Good for"],start:"q1",
+ tree:{q1:["What do you need to know?",[["Did the logic break?","tests"],["Does it work for a user?","q2"],["Is the code ready to ship?","q3"]]],
+  q2:["Where does the change live?",[["In my app; I just need to see it run","verify"],["In a browser flow","chrome"],["In a native app with no API","computer"]]],
+  q3:["What worries you more?",[["Bugs","review"],["Security holes","security"]]]},
+ cmds:{
+ tests:{tag:"npm test",title:"Tests",blurb:"The baseline check. It covers only the cases someone wrote.",
+  row:["Paths someone wrote a test for","npm test, or your test runner","Every change, as a baseline"],
+  when:["Every change, as a baseline"],not:["Proof the app works for a real user"],
+  steps:[["Claude makes a change.",["> add a discount field to the cart"]],["It runs the test suite.",["$ npm test","! 42 passed"]],["Green means the tested paths work. Anything nobody wrote a test for is still unknown.",["~ untested paths: unknown"]]],
+  d:ladder(0,"checks what someone thought to test")},
+ verify:{tag:"/verify",title:"See it running",blurb:"Claude builds and launches the app, then checks the change in it.",
+  row:["The change working in the real app","/verify","UI or behavior that tests can't see"],
+  when:["Tests pass but you're not sure it works","A visible or behavioral change"],not:["Pure refactors with good test coverage"],
+  tip:"<code>/run-skill-generator</code> teaches <code>/verify</code> how to build and launch your project.",
+  steps:[["Claude makes a change.",["> show the discount on the checkout page"]],["<code>/verify</code> builds the app, launches it, and looks at the result.",["> /verify","~ building...","~ launching on :3000"]],["It reports whether the change does what it should.",["! verified: discount shows on checkout"]]],
+  d:ladder(1,"checks the change in the running app")},
+ chrome:{tag:"/claude-in-chrome",title:"Use it like a person",blurb:"Claude clicks through the flow in Chrome and checks the console.",
+  row:["A real user flow in the browser","/claude-in-chrome, or Playwright","Forms, navigation, console errors"],
+  when:["Multi-step flows like sign-up or checkout","You suspect console errors"],not:["Native apps outside the browser"],
+  steps:[["Claude makes a change to a web flow.",["> fix the sign-up validation"]],["It opens your page in Chrome and walks the flow like a user.",["> /claude-in-chrome sign up with a new account and check for errors"]],["It reads the console and reports what it saw.",["! sign-up completes, console clean"]]],
+  d:ladder(2,"checks the flow a user clicks through")},
+ computer:{tag:"computer use",title:"Native apps",blurb:"For desktop software with no browser or API to test through.",
+  row:["Native apps and tools","computer use","Desktop apps with no API"],
+  when:["The change lives in a desktop app","There's no API or browser surface to test against"],not:["Anything a browser or test can check faster"],
+  tip:"Availability depends on your plan and setup; check the computer use docs.",
+  steps:[["Some things only exist in a native app.",["> check the export dialog in the desktop app"]],["Claude takes screenshots and clicks and types in the app.",["~ screenshot, click, type"]],["It checks the result on screen.",["! export dialog shows the new format"]]],
+  d:ladder(3,"checks native apps on screen")},
+ review:{tag:"/code-review",title:"Review the diff",blurb:"Reads the current diff for correctness bugs, and can apply fixes.",m:3,
+  row:["Correctness bugs in the diff","/code-review, add --fix to apply","Before you push or open a PR"],
+  when:["Before pushing or opening a PR","Reviewing someone's PR by number"],not:["Style cleanup only (use /simplify)"],
+  tip:"<code>/code-review ultra</code> runs a deeper multi-agent review in the cloud.",
+  steps:[["You have a diff ready.",["> /code-review high --fix"]],["It reads the change for correctness bugs.",["~ reviewing 8 hunks..."]],["Findings are flagged on the lines they apply to.",["! null check missing","! off-by-one in loop"]],["With <code>--fix</code>, Claude applies them.",["! 2 findings fixed"]]],
+  d:diff([[2,"null check"],[5,"off by one"]],1)},
+ security:{tag:"/security-review",title:"Check for vulnerabilities",blurb:"Reviews your branch's changes for security risks.",m:2,
+  row:["Security risks in your branch","/security-review","Auth, input handling, data exposure"],
+  when:["Changes touch auth, input handling or data access","Before merging anything user-facing"],not:["General bug hunting (use /code-review)"],
+  tip:"Compares your branch with the default branch on <code>origin</code>, so it needs that remote.",
+  steps:[["Your branch has changes.",["> /security-review"]],["It compares your branch with the default branch.",["~ reviewing diff against origin..."]],["It reports risks such as injection, auth issues and data exposure.",["! possible injection","! token written to log"]]],
+  d:diff([[1,"injection"],[6,"token in log"]],0)}
+ }},
+{id:"automate",tab:"5 Automate and share",title:"Let it run on its own, <em>and pick it up anywhere</em>",
+ lede:"Repeat work on a timer, carry a pull request to green, and move sessions between your devices and the cloud.",
+ cols:["Command","Where it runs","How long","What you get"],start:"q1",
+ tree:{q1:["What do you want to do?",[["Repeat something","q2"],["Finish a pull request","q3"],["Move a session","q4"]]],
+  q2:["Does it need to run when you're away?",[["No, while I'm here","loop"],["Yes, on a schedule","schedule"]]],
+  q3:["Where should the watching happen?",[["Here, with a review first","ship"],["In the cloud","autofix"]]],
+  q4:["Which way?",[["Steer my local session from another device","remote"],["Bring a cloud session to my terminal","teleport"]]]},
+ cmds:{
+ loop:{tag:"/loop",title:"Repeat while you're here",blurb:"Runs a prompt on an interval for as long as the session stays open.",
+  row:["This session","While the session stays open","Repeated checks"],
+  when:["Watching a deploy or a long job","Polling until something changes"],not:["Anything that must run with your laptop closed (use /schedule)"],
+  steps:[["You want something checked repeatedly.",["> /loop 5m check if the deploy finished"]],["Every interval, the prompt runs again in this session.",["~ 5m: still deploying","~ 10m: still deploying"]],["Leave out the interval and Claude paces itself between runs.",["! 15m: deploy finished"]]],
+  d:H(40,860,190)+[220,360,500,640,780].map((x,i)=>G({s:1},`<circle cx="${x}" cy="150" r="34" fill="none" stroke="var(--acc)" stroke-width="4"/>`)+T(x,100,(i+1)*5+"m",{s:1})).join("")+T(500,250,"same session, while it stays open",{s:2,k:"lblI"})+You(100)},
+ schedule:{tag:"/schedule",title:"Run on a schedule",blurb:"Cloud scheduled tasks that run on their own, laptop open or not.",
+  row:["The cloud","Until you change or delete it","Runs you can review"],
+  when:["A recurring job like daily triage","It should run while you're away"],not:["A quick watch during this session (use /loop)"],
+  steps:[["You describe a recurring job.",["> /schedule every weekday at 9, triage new issues"]],["Claude sets up the scheduled task with you, conversationally.",["~ schedule: weekdays 9:00"]],["It runs in the cloud on schedule, whether or not your terminal is open.",["! Mon run done","! Tue run done"]]],
+  d:H(40,860,90,"lnA",{d:1,s:1})+T(50,64,"cloud",{an:"start",k:"lblA"})+["Mon","Tue","Wed","Thu","Fri"].map((d,i)=>{const x=200+i*140;return R(x-40,140,80,40,d,{s:1})+P(`M${x} 100V136`,"lnA",{s:2})+N(x,90,{s:2,a:1},8)}).join("")+H(40,860,240,"gh")+T(450,272,"your laptop can be closed")},
+ ship:{tag:"/ship",title:"Get a PR ready",blurb:"Commits, pushes, opens a PR, reviews it, then watches and fixes.",m:3,
+  row:["This session","Until /ship stop","A PR kept green"],
+  when:["Your work is done and you want it merged","You'd rather not babysit CI and review comments"],not:["Watching without the review (use /steward)"],
+  steps:[["Your work is ready.",["> /ship"]],["Claude commits, pushes, and opens a pull request if there isn't one.",["~ committed, pushed","! PR opened"]],["It reviews the change.",["~ reviewing..."]],["Then it watches the PR and pushes fixes for review feedback and failing checks.",["! CI failed: fix pushed","~ watching..."]]],
+  d:[["commit",40],["push",210],["open PR",380],["review",550]].map(([t,x],i)=>R(x,110,140,56,t,{s:i<2?1:i})+(i<3?P(`M${x+140} 138H${x+170}`,"",{s:i<1?1:i+1}):"")).join("")+P("M690 138H730","",{s:3})+G({s:3},`<circle cx="790" cy="138" r="54" fill="none" stroke="var(--acc)" stroke-width="4" class="blink"/>`)+T(790,143,"watch",{s:3,k:"lblA"})+You(40,230,{h:1})},
+ autofix:{tag:"/autofix-pr",title:"Fix the PR from the cloud",blurb:"A cloud session watches your PR and pushes fixes when CI fails or reviewers comment.",
+  row:["A cloud session","While it watches the PR","Fixes pushed to your PR"],
+  when:["Your PR is open and you're moving on","You want fixes without keeping a terminal open"],not:["Getting the PR opened in the first place (use /ship)"],
+  tip:"Needs the <code>gh</code> CLI and access to cloud sessions.",
+  steps:[["Your pull request is open.",["> /autofix-pr only fix lint and type errors"]],["A cloud session starts watching it.",["~ cloud session watching PR"]],["When CI fails or a reviewer comments, it pushes a fix.",["! CI failed: fix pushed","! review comment: fix pushed"]]],
+  d:H(40,860,190)+T(50,230,"your PR",{an:"start",k:"lblI"})+H(160,860,70,"lnA",{d:1,s:1})+T(170,48,"cloud session",{s:1,an:"start",k:"lblA"})
+  +X(400,190,{s:2})+T(400,240,"CI failed",{s:2})+B(600,170,60,40,"...",{s:2})+T(630,240,"comment",{s:2})+P("M420 80V170M660 80V160","lnA dsh",{s:2})},
+ remote:{tag:"/remote-control",title:"Continue from another device",blurb:"Steer this local session from claude.ai while it runs on your machine.",
+  row:["Still your machine","While the session is open","Control from another device"],
+  when:["You're stepping away but want to keep steering","You want to check in from your phone"],not:["Moving the session to the cloud"],
+  steps:[["A session is running on your computer.",["~ Working..."]],["<code>/remote-control</code> makes it available from claude.ai.",["> /remote-control","~ available on claude.ai"]],["You keep steering it from another device. It still runs on your machine.",["! message from phone: also update the docs"]]],
+  d:R(40,100,200,90,"your computer")+H(240,420,145)+N(420,145)+P("M430 145C520 145,560 145,640 145","lnA dsh",{s:1})+R(650,90,190,110,"claude.ai",{s:1})+T(540,120,"remote control",{s:2,k:"lblA"})+U(450,145,180,{s:2,a:1})},
+ teleport:{tag:"/teleport",title:"Pull a cloud session down",blurb:"Load a cloud session's conversation into this terminal.",
+  row:["Your terminal","From then on","The cloud conversation, here"],
+  when:["Work started in the cloud and you want it locally","You want your own tools on that conversation"],not:["Steering a local session remotely (use /remote-control)"],
+  tip:"Requires a claude.ai subscription.",
+  steps:[["A session has been running in the cloud.",["~ cloud session: fix flaky tests"]],["<code>/teleport</code> opens a picker of cloud sessions.",["> /teleport","~ pick a session"]],["The one you pick loads into this terminal.",["! loaded: fix flaky tests"]]],
+  d:H(40,440,70,"lnA")+T(50,44,"cloud",{an:"start",k:"lblA"})+P("M440 70C500 70,500 190,560 190H860","",{d:1,s:2})+T(70,240,"your terminal",{an:"start"})+R(330,110,220,44,"pick a session",{s:1,h:2})+You(640,190,{s:2})}
+ }},
+{id:"setup",tab:"6 Where rules live",title:"Where should a project rule <em>live?</em>",
+ lede:"CLAUDE.md files, rules and skills are text Claude reads as context; it usually follows them, but nothing forces it. Hooks run whether Claude remembers or not. Pick by who needs the rule, when it should load, and whether it must be enforced.",
+ cols:["Where","Who gets it","When it loads","Best for"],start:"q1",
+ tree:{q1:["Must it happen every time, with no exceptions?",[["Yes, enforce it","hook"],["No, it's guidance","q2"]]],
+  q2:["Is it a multi-step procedure or long reference material?",[["Yes","skill"],["No, a short instruction","q3"]]],
+  q3:["Does it only matter for part of the codebase?",[["Yes","q4"],["No, it applies everywhere","q5"]]],
+  q4:["How is that part defined?",[["By file pattern, like src/api/**/*.ts","path"],["By folder, like one package in a monorepo","nested"]]],
+  q5:["Who should get it?",[["The whole team","q6"],["Only me, in this project","local"],["Only me, in every project","user"]]],
+  q6:["Is the project CLAUDE.md getting long?",[["No, it fits","claudemd"],["Yes, split it by topic","rules"]]]},
+ cmds:{
+ claudemd:{tag:"CLAUDE.md",title:"The team's playbook",blurb:"Committed instructions every session starts with.",
+  row:["Everyone on the repo, through git","Every session, at launch","Build commands, architecture, team conventions"],
+  when:["Something everyone working in the repo should know","Build and test commands, project structure"],not:["Steps for one part of the code (use a path rule)","Long procedures (use a skill)"],
+  tip:"It can live at <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>; same file, pick one. Aim for under 200 lines. <code>/init</code> writes a starter and <code>/memory</code> opens it.",
+  steps:[["You write the project's standing instructions in CLAUDE.md at the repo root.",["$ cat CLAUDE.md","~ - use pnpm, never npm","~ - run pnpm test before committing"]],
+   ["It loads into context at the start of every session.",["~ session start: CLAUDE.md loaded"]],
+   ["It's committed, so everyone who works in the repo gets the same instructions.",["$ git add CLAUDE.md"]]],
+  d:atLaunch("./CLAUDE.md",["you","teammates"])},
+ local:{tag:"CLAUDE.local.md",title:"Your notes for this repo",blurb:"Personal and project-specific. Loads like CLAUDE.md; keep it out of git.",
+  row:["Only you, in this project","Every session, at launch","Your sandbox URLs, test data"],
+  when:["Preferences that are yours, not the team's","Local URLs, accounts or data only you use"],not:["Anything teammates need"],
+  tip:"Add it to <code>.gitignore</code>. It only exists in the worktree where you made it.",
+  steps:[["You write personal notes for this project in CLAUDE.local.md.",["$ cat CLAUDE.local.md","~ - my sandbox is localhost:4000"]],
+   ["It loads at the start of your sessions, alongside CLAUDE.md.",["~ session start: CLAUDE.md, CLAUDE.local.md loaded"]],
+   ["It's in .gitignore, so it stays on your machine.",["$ echo CLAUDE.local.md >> .gitignore"]]],
+  d:atLaunch("./CLAUDE.local.md",["only you"])},
+ user:{tag:"~/.claude/CLAUDE.md",title:"Your defaults everywhere",blurb:"Personal instructions for every project on this machine.",
+  row:["Only you, all projects","Every session, at launch","Your personal style and tooling"],
+  when:["Habits that follow you from repo to repo","Your preferred tools or tone"],not:["Project rules your team should share"],
+  steps:[["You write personal defaults in your home folder.",["$ cat ~/.claude/CLAUDE.md","~ - explain diffs briefly before applying"]],
+   ["Every session loads them, in any project.",["~ session start: ~/.claude/CLAUDE.md loaded"]],
+   ["Nobody else sees them; they live outside the repo.",["~ not in any repository"]]],
+  d:atLaunch("~/.claude/CLAUDE.md",["you, every project"])},
+ rules:{tag:".claude/rules/",title:"CLAUDE.md, split by topic",blurb:"One file per topic. Without paths, they load at launch like .claude/CLAUDE.md.",
+  row:["Everyone on the repo, through git","At launch, like .claude/CLAUDE.md","Breaking a long CLAUDE.md into topics"],
+  when:["CLAUDE.md is getting long","Topics owned by different people, like testing or API style"],not:["Rules for only some files (add paths to make it load on demand)"],
+  steps:[["You move topics out of CLAUDE.md into their own files.",["$ ls .claude/rules","~ testing.md  api-design.md  style.md"]],
+   ["Rules without a paths field load at launch, with the same priority as .claude/CLAUDE.md.",["~ session start: 3 rules loaded"]],
+   ["They're committed, so the team shares them.",["$ git add .claude/rules"]]],
+  d:atLaunch(".claude/rules/testing.md",["you","teammates"])},
+ path:{tag:"rules + paths",title:"Rules for some files",blurb:"A rule with paths in its frontmatter loads only when Claude touches matching files.",
+  row:["Everyone on the repo, through git","When Claude reads or edits a matching file","Conventions for one part of the codebase"],
+  when:["API, test or migration conventions","Keeping the always-loaded context small"],not:["Rules that apply everywhere"],
+  steps:[["The rule's frontmatter lists the files it covers.",["$ head .claude/rules/api.md","~ paths:","~   - \"src/api/**/*.ts\""]],
+   ["The session starts without it. Then Claude opens a matching file.",["~ editing src/api/users.ts"]],
+   ["The rule loads at that moment, only because the file matched.",["! loaded rule: api.md"]]],
+  d:onTouch("rules/api.md","paths: src/api/**/*.ts","Claude edits src/api/users.ts")},
+ nested:{tag:"sub/CLAUDE.md",title:"A folder's own CLAUDE.md",blurb:"Loads when Claude works with files in that folder.",
+  row:["Everyone on the repo, through git","When Claude reads or edits a file in that folder","Packages in a monorepo"],
+  when:["A package or app with its own conventions","Monorepos where root instructions don't fit everywhere"],not:["Patterns that cross folders (use a path rule)"],
+  steps:[["A subfolder has its own CLAUDE.md.",["$ cat packages/web/CLAUDE.md","~ - components use CSS modules"]],
+   ["The session starts from the repo root without it. Then Claude works in that folder.",["~ reading packages/web/Button.tsx"]],
+   ["The folder's CLAUDE.md loads then.",["! loaded: packages/web/CLAUDE.md"]]],
+  d:onTouch("web/CLAUDE.md","in packages/web/","Claude reads packages/web/Button.tsx")},
+ skill:{tag:"SKILL.md",title:"A procedure on call",blurb:"Only its description sits in context. The full steps load when it's used.",
+  row:["Project, personal or plugin, by folder","Description always; body when used","Multi-step procedures and long reference"],
+  when:["You keep pasting the same checklist or steps","A CLAUDE.md section has grown into a procedure"],not:["A short fact every session needs (use CLAUDE.md)"],
+  tip:"Set <code>disable-model-invocation: true</code> for workflows you only want to run yourself with <code>/name</code>.",
+  steps:[["You write your own procedure as a skill, here an example called cut-release, in .claude/skills/.",["$ cat .claude/skills/cut-release/SKILL.md","~ description: cut a release","~ 1. bump version 2. changelog 3. tag"]],
+   ["Each session starts with just the description, so Claude knows the skill exists.",["~ skills available: cut-release"]],
+   ["When you type /cut-release, or Claude decides it fits, the full steps load.",["> /cut-release","! loaded skill: cut-release"]]],
+  d:H(40,860,190)+N(120,190)+T(120,230,"session starts",{k:"lblI"})+R(40,40,240,50,"SKILL.md")+P("M120 90V180","lnA dsh",{s:1})+B(140,120,150,34,"description",{s:1})
+  +Q(560,190,{s:2})+T(560,230,"/cut-release",{s:2,k:"lblI"})+T(270,24,"example skill you write",{an:"start"})+P("M280 65C440 65,560 80,560 180","lnA",{d:1,s:2})+B(590,96,180,44,"full steps",{s:2})},
+ hook:{tag:"hooks",title:"A guarantee, not a suggestion",blurb:"A command that runs at a set point in the session, every time.",
+  row:["Everyone using that settings file","At a lifecycle event, such as after an edit","Formatting, blocking, logging: must-happen steps"],
+  when:["A step must happen every time, like formatting after edits","Something must be blocked, like edits to a protected file"],not:["Guidance that needs judgment (use CLAUDE.md or a rule)"],
+  tip:"Hooks live in settings files such as <code>.claude/settings.json</code>. Prompt-based and agent-based hooks exist for checks that need judgment.",
+  steps:[["You register a hook in settings: after every edit, run the formatter.",["~ PostToolUse  matcher: Edit|Write","~ command: prettier --write"]],
+   ["Claude edits a file.",["~ editing src/cart.ts"]],
+   ["The hook runs right after, every time. Claude doesn't have to remember it.",["! hook: prettier --write src/cart.ts"]]],
+  d:H(40,860,190)+`<path class="ln" style="stroke-width:6" d="M500 140V240"/>`+T(500,124,"after Edit or Write",{k:"lblI"})+U(200,190,280,{s:1})+T(300,230,"Claude edits a file",{s:1})
+  +P("M500 190C540 190,540 60,600 60H700","lnA",{d:1,s:2})+B(700,38,150,44,"prettier",{s:2})+T(640,250,"runs every time",{s:2,k:"lblA"})}
+ }}
+
+];
+
+/* ---------- app ---------- */
+const $=s=>document.querySelector(s);
+let cat=CATS[2],cur,step=0,timer=null,trail=[];
+const sel={};
+const term=l=>{const m=l[0],t=l.slice(2);return m===">"||m==="$"?`<span class=p>${m==="$"?"$":"&rsaquo;"}</span> ${t}`:m==="!"?`<span class=a>${t}</span>`:`<span class=s>${t}</span>`};
+function apply(svg,k){
+ svg.querySelectorAll(".st").forEach(e=>{const s=+(e.dataset.s||0),h=e.dataset.h?+e.dataset.h:99;e.classList.toggle("off",!(k>=s&&k<h))});
+ svg.querySelectorAll(".draw").forEach(e=>e.classList.toggle("on",k>=+e.dataset.s));
+}
+$("#rail").innerHTML=CATS.map(c=>`<button role="tab" data-t="${c.id}">${c.tab}</button>`).join("");
+document.querySelectorAll("#rail button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+
+function render(){
+ const c=cat.cmds[cur],n=c.steps.length;
+ apply($("#big"),step);
+ $("#cap").innerHTML=`<b class="mono">${c.tag}</b> &middot; ${c.steps[step][0]}`;
+ $("#term").innerHTML=c.steps.slice(0,step+1).flatMap(s=>s[1]).map(l=>`<div>${term(l)}</div>`).join("");
+ requestAnimationFrame(()=>document.querySelectorAll("#term div").forEach(d=>d.classList.add("on")));
+ $("#pips").innerHTML=c.steps.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("");
+ $("#bPrev").disabled=step===0;$("#bNext").disabled=step===n-1;
+ $("#bPlay").textContent=timer?"Pause":(step===n-1?"Replay":"Play");
+}
+function choose(k,play){
+ cur=k;sel[cat.id]=k;step=0;stop();
+ document.querySelectorAll(".cmd").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+ document.querySelectorAll("#cmp tr").forEach(r=>r.classList.toggle("hi",r.dataset.k===k));
+ const c=cat.cmds[k];$("#big").innerHTML=c.d;
+ $("#uw").innerHTML=`<h4>Reach for it when</h4><ul>${c.when.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Not for</h4><ul>${c.not.map(x=>`<li>${x}</li>`).join("")}</ul>${c.tip?`<p class="tip">${c.tip}</p>`:""}`;
+ render();if(play)setTimeout(start,250);
+}
+function stop(){clearInterval(timer);timer=null}
+function start(){const n=cat.cmds[cur].steps.length;if(step>=n-1)step=0;timer=setInterval(()=>{if(step<n-1){step++}if(step>=n-1)stop();render()},2200);render()}
+$("#bPlay").onclick=()=>{timer?(stop(),render()):start()};
+$("#bNext").onclick=()=>{stop();step=Math.min(step+1,cat.cmds[cur].steps.length-1);render()};
+$("#bPrev").onclick=()=>{stop();step=Math.max(step-1,0);render()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight")$("#bNext").click();if(e.key==="ArrowLeft")$("#bPrev").click()});
+
+function ask(id){
+ const c=cat.cmds[id];
+ if(c){$("#q").innerHTML=`<p>Use <code>${c.tag}</code>: ${c.title.toLowerCase()}. ${c.blurb}</p><div class="opts"><button data-a="show">Watch it</button><button data-a="again">Start over</button></div>`;
+  $("#q [data-a=show]").onclick=()=>{choose(id,true);$(".stage").scrollIntoView({behavior:"smooth",block:"center"})};
+  $("#q [data-a=again]").onclick=()=>{trail=[];ask(cat.start)};}
+ else{const [t,o]=cat.tree[id];$("#q").innerHTML=`<p>${t}</p><div class="opts">${o.map(([l,g])=>`<button data-g="${g}">${l}</button>`).join("")}</div>`;
+  $("#q").querySelectorAll("button").forEach(b=>b.onclick=()=>{trail.push(b.textContent);ask(b.dataset.g)});}
+ $("#trail").textContent=trail.join(" › ");
+}
+
+function show(c){
+ cat=c;stop();document.body.dataset.cat=c.id;
+ document.querySelectorAll("#rail button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===c.id));
+ const ab=document.querySelector(`#rail [data-t="${c.id}"]`);if(ab){const r=$("#rail");r.scrollLeft=Math.max(0,ab.offsetLeft-r.offsetLeft-(r.clientWidth-ab.offsetWidth)/2)}
+ $("#title").innerHTML=c.title;$("#lede").textContent=c.lede;
+ const ks=Object.keys(c.cmds);$("#cards").style.setProperty("--n",ks.length%4===0?4:3);
+ $("#cards").innerHTML=ks.map(k=>{const m=c.cmds[k];return `<button class="cmd" data-k="${k}" aria-pressed="false"><svg class="mini" viewBox="0 0 900 280" aria-hidden="true">${m.d}</svg><span class="tag">${m.tag}</span>${m.badge?`<span class="badge">${m.badge}</span>`:""}<h3>${m.title}</h3><p>${m.blurb}</p></button>`}).join("");
+ document.querySelectorAll(".cmd").forEach(b=>{const m=c.cmds[b.dataset.k];apply(b.querySelector("svg"),m.m??m.steps.length-1);b.onclick=()=>choose(b.dataset.k,true)});
+ $("#cmpH").innerHTML=c.cols.map(h=>`<th>${h}</th>`).join("");
+ $("#cmp").innerHTML=ks.map(k=>`<tr data-k="${k}"><td><code>${c.cmds[k].tag}</code></td>${c.cmds[k].row.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+ document.querySelectorAll("#cmp tr").forEach(r=>r.onclick=()=>choose(r.dataset.k,true));
+ $("#msgBand").hidden=c.id!=="parallel";
+ trail=[];ask(c.start);choose(sel[c.id]||ks[0],false);
+}
+function route(){const h=location.hash.slice(1);show(CATS.find(c=>c.id===h)||CATS[2])}
+addEventListener("hashchange",route);route();
+
+/* ---------- search ---------- */
+const ALL=CATS.flatMap(c=>Object.entries(c.cmds).map(([k,m])=>({c,k,m,hay:(m.tag+" "+m.title+" "+m.blurb).toLowerCase()})));
+const sq=$("#sq"),res=$("#res");let hits=[],hi=0;
+function find(){
+ const q=sq.value.trim().toLowerCase().replace(/^\//,"");
+ if(!q){res.hidden=true;return}
+ hits=ALL.filter(a=>a.hay.includes(q)).sort((a,b)=>(b.m.tag.toLowerCase().replace("/","").startsWith(q))-(a.m.tag.toLowerCase().replace("/","").startsWith(q))).slice(0,8);hi=0;
+ res.innerHTML=hits.length?hits.map((a,i)=>`<li role="option" data-i="${i}" aria-selected="${i===hi}"><code>${a.m.tag}</code><b>${a.m.title}</b><small>${a.c.tab.replace(/^\d /,"")}</small></li>`).join(""):`<li class="none">No command matches</li>`;
+ res.hidden=false;
+ res.querySelectorAll("li[data-i]").forEach(li=>li.onmousedown=e=>{e.preventDefault();go(hits[+li.dataset.i])});
+}
+function mark(){res.querySelectorAll("li[data-i]").forEach(li=>li.setAttribute("aria-selected",+li.dataset.i===hi))}
+function go(a){
+ if(!a)return;sq.value="";res.hidden=true;sq.blur();sel[a.c.id]=a.k;
+ if(cat.id!==a.c.id)location.hash=a.c.id;else choose(a.k,false);
+ setTimeout(()=>{start();$(".stage").scrollIntoView({behavior:"smooth",block:"center"})},80);
+}
+sq.addEventListener("input",find);
+sq.addEventListener("keydown",e=>{
+ if(e.key==="ArrowDown"&&hits.length){hi=(hi+1)%hits.length;mark();e.preventDefault()}
+ else if(e.key==="ArrowUp"&&hits.length){hi=(hi-1+hits.length)%hits.length;mark();e.preventDefault()}
+ else if(e.key==="Enter"){go(hits[hi]);e.preventDefault()}
+ else if(e.key==="Escape"){sq.value="";res.hidden=true;sq.blur()}
+});
+sq.addEventListener("blur",()=>setTimeout(()=>{res.hidden=true},100));
+sq.addEventListener("focus",find);
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.closest("input,textarea")){e.preventDefault();sq.focus()}});
+}
+</script>
+</body>
+</html>
