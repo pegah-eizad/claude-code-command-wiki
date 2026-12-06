@@ -569,6 +569,7 @@ function choose(k,play){
  $("#uw").innerHTML=`<h4>Reach for it when</h4><ul>${c.when.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Not for</h4><ul>${c.not.map(x=>`<li>${x}</li>`).join("")}</ul>${c.tip?`<p class="tip">${c.tip}</p>`:""}`;
  render();if(play)setTimeout(start,250);
 }
+function toStage(){const y=$(".stage").getBoundingClientRect().top+scrollY-$(".rail").offsetHeight-12;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 function stop(){clearInterval(timer);timer=null}
 function start(){const n=cat.cmds[cur].steps.length;if(step>=n-1)step=0;timer=setInterval(()=>{if(step<n-1){step++}if(step>=n-1)stop();render()},2200);render()}
 $("#bPlay").onclick=()=>{timer?(stop(),render()):start()};
@@ -579,7 +580,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))re
 function ask(id){
  const c=cat.cmds[id];
  if(c){$("#q").innerHTML=`<p>Use <code>${c.tag}</code>: ${c.title.toLowerCase()}. ${c.blurb}</p><div class="opts"><button data-a="show">Watch it</button><button data-a="again">Start over</button></div>`;
-  $("#q [data-a=show]").onclick=()=>{choose(id,true);$(".stage").scrollIntoView({behavior:"smooth",block:"center"})};
+  $("#q [data-a=show]").onclick=()=>{choose(id,true);toStage()};
   $("#q [data-a=again]").onclick=()=>{trail=[];ask(cat.start)};}
  else{const [t,o]=cat.tree[id];$("#q").innerHTML=`<p>${t}</p><div class="opts">${o.map(([l,g])=>`<button data-g="${g}">${l}</button>`).join("")}</div>`;
   $("#q").querySelectorAll("button").forEach(b=>b.onclick=()=>{trail.push(b.textContent);ask(b.dataset.g)});}
@@ -593,7 +594,7 @@ function show(c){
  $("#title").innerHTML=c.title;$("#lede").textContent=c.lede;
  const ks=Object.keys(c.cmds);$("#cards").style.setProperty("--n",ks.length%4===0?4:3);
  $("#cards").innerHTML=ks.map(k=>{const m=c.cmds[k];return `<button class="cmd" data-k="${k}" aria-pressed="false"><svg class="mini" viewBox="0 0 900 280" aria-hidden="true">${m.d}</svg><span class="tag">${m.tag}</span>${m.badge?`<span class="badge">${m.badge}</span>`:""}<h3>${m.title}</h3><p>${m.blurb}</p></button>`}).join("");
- document.querySelectorAll(".cmd").forEach(b=>{const m=c.cmds[b.dataset.k];apply(b.querySelector("svg"),m.m??m.steps.length-1);b.onclick=()=>choose(b.dataset.k,true)});
+ document.querySelectorAll(".cmd").forEach(b=>{const m=c.cmds[b.dataset.k];apply(b.querySelector("svg"),m.m??m.steps.length-1);b.onclick=()=>{choose(b.dataset.k,true);toStage()}});
  $("#cmpH").innerHTML=c.cols.map(h=>`<th>${h}</th>`).join("");
  $("#cmp").innerHTML=ks.map(k=>`<tr data-k="${k}"><td><code>${c.cmds[k].tag}</code></td>${c.cmds[k].row.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
  document.querySelectorAll("#cmp tr").forEach(r=>r.onclick=()=>choose(r.dataset.k,true));
@@ -618,7 +619,7 @@ function mark(){res.querySelectorAll("li[data-i]").forEach(li=>li.setAttribute("
 function go(a){
  if(!a)return;sq.value="";res.hidden=true;sq.blur();sel[a.c.id]=a.k;
  if(cat.id!==a.c.id)location.hash=a.c.id;else choose(a.k,false);
- setTimeout(()=>{start();$(".stage").scrollIntoView({behavior:"smooth",block:"center"})},80);
+ setTimeout(()=>{start();toStage()},80);
 }
 sq.addEventListener("input",find);
 sq.addEventListener("keydown",e=>{
